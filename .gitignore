@@ -1,0 +1,9 @@
+﻿.env
+*.env
+inbox.json
+seen.json
+draf.txt
+balas.txt
+*.png
+*.jpg
+__pycache__/
