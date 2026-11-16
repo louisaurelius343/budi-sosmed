@@ -1,4 +1,9 @@
-﻿# cari-viral
+---
+name: cari-viral
+description: Cari topik yang sedang ramai, buat draf, minta persetujuan Louis, lalu posting ke Bluesky setelah disetujui.
+---
+
+# cari-viral
 
 Cari topik yang sedang ramai, buat draf, minta persetujuan Louis, lalu posting ke Bluesky setelah disetujui.
 

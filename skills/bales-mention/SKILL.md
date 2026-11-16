@@ -1,4 +1,9 @@
-﻿# bales-mention
+---
+name: bales-mention
+description: Cek mention/balasan di Bluesky, buat draf balasan, minta persetujuan Louis, lalu balas setelah disetujui.
+---
+
+# bales-mention
 
 Cek mention/balasan di Bluesky, buat draf balasan, minta persetujuan Louis, lalu balas setelah disetujui.
 

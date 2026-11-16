@@ -1,0 +1,11 @@
+{
+  // budi-media: penampung gambar sementara (KV, kedaluwarsa 1 jam) untuk posting Instagram.
+  "name": "budi-media",
+  "main": "src/index.js",
+  "compatibility_date": "2026-10-01",
+  "workers_dev": true,
+  "kv_namespaces": [
+    { "binding": "MEDIA", "id": "GANTI_DENGAN_ID_KV" }
+  ],
+  "observability": { "enabled": true }
+}

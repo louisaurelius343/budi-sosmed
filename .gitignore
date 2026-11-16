@@ -1,9 +1,23 @@
-﻿.env
+.env
 *.env
+!.env.example
+*.bak
+__pycache__/
+# data pribadi / antrean / riwayat
 inbox.json
 seen.json
+ig-inbox.json
+ig-seen.json
 draf.txt
 balas.txt
+balas-ig-*.txt
+caption*.txt
+# media hasil & cache
 *.png
 *.jpg
-__pycache__/
+*.mp4
+*.mp3
+*.wav
+klip-cache/
+.wrangler/
+node_modules/
