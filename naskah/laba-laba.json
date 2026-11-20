@@ -1,0 +1,30 @@
+{
+  "judul": "Digigit laba-laba",
+  "tema": "merah",
+  "shots": [
+    {"tipe": "cerita", "narasi": "Siang itu, Jojo jalan santai pulang sekolah. Hidup aman, damai, sentosa.",
+     "latar": "jalan", "tokoh": {"baju": "#FF7A45"},
+     "aksi": [{"aksi": "jalan", "pada": 0}, {"aksi": "ekspresi", "wajah": "senang", "pada": 0}]},
+    {"tipe": "cerita", "sambung": true, "narasi": "Tiba-tiba, ada laba-laba kecil merayap naik ke tangannya.",
+     "latar": "jalan", "tokoh": {"baju": "#FF7A45"},
+     "aksi": [{"aksi": "berhenti", "pada": 0}, {"aksi": "pose", "pose": "tunjuk", "pada": 0.05}, {"aksi": "objek", "emoji": "🕷️", "di": "tangan", "gerak": "merayap", "pada": 0.1},
+              {"aksi": "ekspresi", "wajah": "kaget", "pada": 0.55}, {"aksi": "bunyi", "teks": "KRIK... KRIK...", "pada": 0.25}, {"aksi": "zoom", "ke": "wajah", "pada": 0.65}]},
+    {"tipe": "cerita", "sambung": true, "narasi": "Jojo malah senyum. Wah, kalau digigit, jangan-jangan aku jadi pahlawan super!",
+     "latar": "jalan", "tokoh": {"baju": "#FF7A45"},
+     "aksi": [{"aksi": "pose", "pose": "tunjuk", "pada": 0}, {"aksi": "objek", "emoji": "🕷️", "di": "tangan", "pada": 0}, {"aksi": "ekspresi", "wajah": "berbinar", "pada": 0.1},
+              {"aksi": "khayal", "kostum": "pahlawan", "teks": "SUPER JOJO!", "emoji": "🕸️", "pada": 0.15}]},
+    {"tipe": "cerita", "sambung": true, "narasi": "Kenyataannya? Laba-labanya beneran gigit.",
+     "latar": "jalan", "tokoh": {"baju": "#FF7A45"},
+     "aksi": [{"aksi": "objek", "emoji": "🕷️", "di": "tangan", "pada": 0}, {"aksi": "pose", "pose": "tunjuk", "pada": 0}, {"aksi": "khayal", "kostum": "pahlawan", "pada": 0},
+              {"aksi": "khayal_selesai", "pada": 0.15}, {"aksi": "ekspresi", "wajah": "nyengir", "pada": 0.2}, {"aksi": "gigit", "pada": 0.55}, {"aksi": "ekspresi", "wajah": "melotot", "pada": 0.6}]},
+    {"tipe": "cerita", "sambung": true, "narasi": "Aaaaah! Sakit, sakit, sakit!",
+     "latar": "jalan", "tokoh": {"baju": "#FF7A45"},
+     "aksi": [{"aksi": "teriak", "teks": "AHHHHHH!", "pada": 0}, {"aksi": "hilang_objek", "pada": 0.1}]},
+    {"tipe": "mitos", "narasi": "Jadi, digigit laba-laba bikin kamu punya kekuatan super? Jelas mitos.", "pernyataan": "Digigit laba-laba bisa bikin punya kekuatan super", "vonis": "mitos", "emoji": "🕷️", "efek": "goyang"},
+    {"tipe": "fokus", "narasi": "Bisa laba-laba nggak mengubah DNA manusia. Itu cuma ada di film.", "emoji": "🧬", "teks": "Bisa tidak mengubah DNA", "stempel": "cuma di film"},
+    {"tipe": "daftar", "narasi": "Kebanyakan gigitan laba-laba cuma bikin merah, bengkak sedikit, dan gatal.", "judul": "Biasanya cuma", "isi": [{"emoji": "🔴", "teks": "Kemerahan"}, {"emoji": "🫧", "teks": "Bengkak kecil"}, {"emoji": "🤏", "teks": "Gatal atau perih"}]},
+    {"tipe": "alur", "narasi": "Kalau digigit: cuci pakai sabun dan air, kompres dingin, lalu jangan digaruk.", "judul": "Kalau digigit", "langkah": [{"emoji": "🧼", "teks": "Cuci dengan sabun dan air"}, {"emoji": "🧊", "teks": "Kompres dingin"}, {"emoji": "🚫", "teks": "Jangan digaruk"}]},
+    {"tipe": "fokus", "narasi": "Tapi kalau nyerinya makin parah, kemerahan menyebar, atau sesak napas, segera ke dokter.", "emoji": "🏥", "teks": "Makin parah? Ke dokter", "efek": "goyang"},
+    {"tipe": "penutup", "narasi": "Intinya: digigit laba-laba bikin gatal, bukan bikin sakti.", "teks": "Bikin gatal, bukan bikin sakti", "cta": "Follow buat mitos lainnya!", "emoji": "🕷️", "efek": "konfeti"}
+  ]
+}

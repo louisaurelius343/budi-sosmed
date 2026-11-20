@@ -1,0 +1,13 @@
+{
+  "judul": "Mitos atau fakta",
+  "tema": "biru",
+  "shots": [
+    {"tipe": "judul", "narasi": "Katanya, petir nggak pernah menyambar dua kali di tempat yang sama. Beneran?", "judul": "Petir sambar dua kali?", "sub": "mitos yang sering kita dengar", "emoji": "⚡", "efek": "kilat"},
+    {"tipe": "mitos", "narasi": "Petir tidak menyambar dua kali di tempat yang sama. Jawabannya: mitos besar!", "pernyataan": "Petir tidak menyambar dua kali di tempat yang sama", "vonis": "mitos", "emoji": "🌩️"},
+    {"tipe": "angka", "narasi": "Gedung Empire State di New York disambar petir sekitar dua puluh lima kali setiap tahun.", "angka": 25, "akhiran": "x", "label": "sambaran per tahun di Empire State", "emoji": "🏙️", "stempel": "langganan!"},
+    {"tipe": "daftar", "narasi": "Petir suka tempat yang tinggi, runcing, dan terbuka, karena itu jalur tercepat ke tanah.", "judul": "Petir suka", "isi": [{"emoji": "🗼", "teks": "Tempat tinggi"}, {"emoji": "📍", "teks": "Ujung runcing"}, {"emoji": "🏞️", "teks": "Area terbuka"}]},
+    {"tipe": "dialog", "narasi": "Jadi kalau ada yang bilang aman berteduh di pohon tempat petir pernah jatuh, jangan percaya!", "judul": "Jangan begini", "a": "Aman, pohon ini kan sudah pernah disambar!", "b": "Justru itu yang bahaya, Bro!", "reaksi": "kaget", "efek": "goyang"},
+    {"tipe": "alur", "narasi": "Saat badai: masuk ke bangunan atau mobil, jauhi pohon, dan tunggu tiga puluh menit setelah guntur terakhir.", "judul": "Saat badai", "langkah": [{"emoji": "🏠", "teks": "Masuk bangunan atau mobil"}, {"emoji": "🌳", "teks": "Jauhi pohon tinggi"}, {"emoji": "⏱️", "teks": "Tunggu 30 menit"}]},
+    {"tipe": "penutup", "narasi": "Ingat: petir nggak punya ingatan. Kalau tempatnya tinggi, dia bisa datang lagi.", "teks": "Petir nggak punya ingatan", "cta": "Follow buat mitos lainnya!", "emoji": "⚡", "efek": "konfeti"}
+  ]
+}

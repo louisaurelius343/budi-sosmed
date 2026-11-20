@@ -20,8 +20,13 @@ Sumber latar tiap adegan (urut prioritas):
 
 Teks muncul per kelompok kata mengikuti narasi, kata yang sedang diucapkan diberi warna.
 Batas: 2-8 baris, tiap kalimat maks 140 karakter. Hasil biasanya 15-40 detik, < 24 MB.
+
+Narasi: ElevenLabs (suara natural + waktu tiap kata, butuh ELEVENLABS_API_KEY) bila tersedia, kalau gagal/kuota habis
+otomatis kembali ke edge-tts. Pilih manual dengan --mesin-suara elevenlabs|edge.
+Gaya teks: --gaya tiktok (bawaan; caption besar per 1-3 kata dengan kata aktif disorot, dirender Remotion di folder
+remotion/) atau --gaya klasik (teks digambar langsung, tanpa Remotion). --judul menambah kalimat pembuka di atas.
 """
-import argparse, glob, json, os, re, subprocess, sys, tempfile, urllib.parse, urllib.request
+import argparse, glob, json, os, re, shutil, subprocess, sys, tempfile, time, urllib.parse, urllib.request
 from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
@@ -31,7 +36,9 @@ JEDA = 0.35          # jeda setelah tiap kalimat (detik)
 TRANSISI = 8         # frame crossfade antar-adegan
 KATA_PER_LAYAR = 4
 FONT = r"C:\Windows\Fonts\segoeuib.ttf"
-SUARA = {"wanita": "id-ID-GadisNeural", "pria": "id-ID-ArdiNeural"}
+SUARA = {"wanita": "id-ID-GadisNeural", "pria": "id-ID-ArdiNeural"}   # edge-tts
+SUARA_EL = ["wanita", "pria", "pria-muda", "pria-2", "pria-3"]            # ElevenLabs (lihat elevenlabs.py)
+REMOTION = Path(__file__).resolve().parent / "remotion"
 ENV = r"D:\budi\.openclaw\.env"
 CACHE = Path(__file__).resolve().parent / "klip-cache"
 AKSEN = (255, 176, 92, 255)
@@ -81,6 +88,27 @@ def edge_tts_exe():
     if not hits:
         gagal("edge-tts.exe tidak ditemukan (set variabel EDGE_TTS atau pakai --tanpa-suara).")
     return hits[0]
+
+
+def edge_python(exe):
+    """python.exe di instalasi edge-tts yang sama (punya library edge_tts untuk waktu per kata)."""
+    py = Path(exe).with_name("python.exe")
+    return str(py) if py.exists() else None
+
+
+def edge_dengan_kata(exe, suara, teks_file, out):
+    """edge-tts + waktu per kata (WordBoundary). Kembalikan daftar kata, atau None kalau hanya audio yang berhasil."""
+    py = edge_python(exe)
+    if py:
+        try:
+            p = subprocess.run([py, str(Path(__file__).resolve().parent / "edge_kata.py"), suara, str(teks_file), str(out)],
+                               capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=120)
+            if p.returncode == 0:
+                return json.loads(p.stdout)
+        except Exception:  # noqa: BLE001
+            pass
+    run([exe, "--voice", suara, "--file", str(teks_file), "--write-media", str(out)])
+    return None
 
 
 def durasi(path):
@@ -207,7 +235,7 @@ class LatarGambar:
 class Teks:
     """Lapisan teks per kelompok kata; kata yang sedang diucapkan diberi warna aksen."""
 
-    def __init__(self, kalimat, dur_bicara, akun):
+    def __init__(self, kalimat, dur_bicara, akun, waktu=None):
         self.kata = kalimat.split()
         self.font = ImageFont.truetype(FONT, 78)
         self.akun = akun
@@ -218,6 +246,8 @@ class Teks:
         for b in bobot:
             self.mulai.append(t)
             t += dur_bicara * b / total
+        if waktu and len(waktu) == len(self.kata):  # waktu kata dari ElevenLabs: tepat mengikuti suara
+            self.mulai = [w["mulai"] for w in waktu]
         self.gelap = Image.new("RGBA", (W, H), (0, 0, 0, 0))
         g = ImageDraw.Draw(self.gelap)
         for y in range(int(H * 0.45), H):  # gradasi gelap di bawah agar teks terbaca di atas video apa pun
@@ -258,6 +288,34 @@ class Teks:
         return lay
 
 
+def render_remotion(latar, out, props):
+    """Render template remotion/src/Reel.tsx: video latar + caption gaya TikTok."""
+    if not (REMOTION / "node_modules").exists():
+        gagal("Remotion belum terpasang: jalankan 'npm install' di folder remotion (atau pakai --gaya klasik).")
+    job = REMOTION / "public" / f"job-{os.getpid()}-{int(time.time())}"
+    job.mkdir(parents=True, exist_ok=True)
+    try:
+        shutil.copy(latar, job / "latar.mp4")
+        props = {**props, "latar": f"{job.name}/latar.mp4"}
+        (job / "props.json").write_text(json.dumps(props, ensure_ascii=False), encoding="utf-8")
+        print("  merender caption gaya TikTok dengan Remotion (1-3 menit)...")
+        cmd = ["npx.cmd" if os.name == "nt" else "npx", "remotion", "render", "src/index.ts", "Reel", str(Path(out).resolve()),
+               f"--props={job / 'props.json'}", "--codec=h264", "--crf=23", "--log=error"]
+        for coba in (1, 2):  # pembaca video Remotion kadang macet sesaat; satu kali coba ulang biasanya cukup
+            try:
+                p = subprocess.run(cmd, cwd=REMOTION, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=1200)
+            except subprocess.TimeoutExpired:
+                gagal("Remotion tidak selesai dalam 20 menit.")
+            if p.returncode == 0 and Path(out).exists():
+                break
+            if coba == 1:
+                print("  ! render Remotion gagal, mencoba sekali lagi...")
+        else:
+            gagal("Remotion gagal: " + (p.stderr or p.stdout)[-1500:])
+    finally:
+        shutil.rmtree(job, ignore_errors=True)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--naskah", required=True, help="satu baris = satu adegan: 'kalimat | kata kunci klip'")
@@ -267,7 +325,14 @@ def main():
                     help="video milik sendiri (rekaman layar/HP) untuk adegan tanpa kata kunci; dipakai bersambung")
     ap.add_argument("--perbesar", type=float, default=1.0,
                     help="untuk video sendiri yang mendatar: 1.0 = tampil utuh, 1.5-2.0 = bagian tengah diperbesar (sisi kiri-kanan terpotong)")
-    ap.add_argument("--suara", choices=list(SUARA), default="wanita")
+    ap.add_argument("--suara", choices=SUARA_EL, default="wanita",
+                    help="wanita/pria (edge-tts & ElevenLabs); pria-muda, pria-2, pria-3 khusus ElevenLabs")
+    ap.add_argument("--mesin-suara", choices=["auto", "elevenlabs", "edge"], default="auto",
+                    help="auto = ElevenLabs kalau ada kuncinya, kalau gagal kembali ke edge-tts")
+    ap.add_argument("--gaya", choices=["tiktok", "klasik"], default="tiktok",
+                    help="tiktok = caption besar per kata dirender Remotion; klasik = teks digambar langsung")
+    ap.add_argument("--judul", help="kalimat pembuka (hook) di atas layar selama ~2,5 detik pertama (gaya tiktok)")
+    ap.add_argument("--warna", default="#FFD400", help="warna sorotan kata aktif (gaya tiktok)")
     ap.add_argument("--tanpa-suara", action="store_true", help="tanpa narasi; tiap adegan 3,5 detik")
     ap.add_argument("--tanpa-teks", action="store_true", help="jangan tampilkan teks overlay; narasi tetap ada")
     ap.add_argument("--musik", help="file musik latar (mp3/wav), dicampur pelan di bawah narasi")
@@ -344,15 +409,39 @@ def main():
     with tugas("kurir", f"Merakit Reel ({len(adegan)} adegan)", room="sosmed"), tempfile.TemporaryDirectory() as tmp:
         tmp = Path(tmp)
         # 1. Narasi per kalimat
-        dur, bicara = [], []
+        dur, bicara, waktu = [], [], []
+        mesin_dipakai = set()
         if a.tanpa_suara:
             dur, bicara, narasi = [3.5] * len(adegan), [3.0] * len(adegan), None
+            waktu = [None] * len(adegan)
         else:
-            tts = edge_tts_exe()
+            pakai_el = a.mesin_suara != "edge"
+            if pakai_el:
+                sys.path.insert(0, str(Path(__file__).resolve().parent))
+                import elevenlabs
+                if not elevenlabs.api_key():
+                    if a.mesin_suara == "elevenlabs":
+                        gagal("ELEVENLABS_API_KEY belum ada di .env")
+                    pakai_el = False
+            tts = None
             with open(tmp / "daftar.txt", "w", encoding="utf-8") as f:
                 for i, x in enumerate(adegan):
-                    (tmp / f"t{i}.txt").write_text(x["kal"], encoding="utf-8")
-                    run([tts, "--voice", SUARA[a.suara], "--file", str(tmp / f"t{i}.txt"), "--write-media", str(tmp / f"s{i}.mp3")])
+                    w = None
+                    if pakai_el:
+                        try:
+                            w = elevenlabs.buat_suara(x["kal"], a.suara, tmp / f"s{i}.mp3")
+                            mesin_dipakai.add("ElevenLabs")
+                        except elevenlabs.ElevenError as e:
+                            if a.mesin_suara == "elevenlabs":
+                                gagal(f"ElevenLabs gagal: {e}")
+                            print(f"  ! ElevenLabs gagal ({e}): sisa narasi memakai edge-tts.")
+                            pakai_el = False
+                    if w is None:
+                        tts = tts or edge_tts_exe()
+                        (tmp / f"t{i}.txt").write_text(x["kal"], encoding="utf-8")
+                        w = edge_dengan_kata(tts, SUARA["pria" if a.suara.startswith("pria") else "wanita"], tmp / f"t{i}.txt", tmp / f"s{i}.mp3")
+                        mesin_dipakai.add("edge-tts")
+                    waktu.append(w)
                     bicara.append(durasi(tmp / f"s{i}.mp3"))
                     run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(tmp / f"s{i}.mp3"), "-af", f"apad=pad_dur={JEDA}",
                          "-ar", "44100", "-ac", "2", str(tmp / f"s{i}.wav")])
@@ -448,14 +537,16 @@ def main():
                        "-t", f"{total:.2f}"]
         if narasi or a.musik:
             cmd += ["-c:a", "aac", "-b:a", "128k"]
-        cmd += [a.out]
+        tiktok = a.gaya == "tiktok" and not a.tanpa_teks
+        out_latar = tmp / "latar.mp4" if tiktok else Path(a.out)
+        cmd += [str(out_latar)]
         # log ke file: kalau stderr dipipa tanpa dibaca, ffmpeg dan skrip ini saling menunggu
         log = open(tmp / "ffmpeg.log", "w+b")
         ff = subprocess.Popen(cmd, stdin=subprocess.PIPE, stdout=subprocess.DEVNULL, stderr=log)
         prev = None
         try:
             for s, x in enumerate(adegan):
-                teks = None if a.tanpa_teks else Teks(x["kal"], bicara[s], a.akun)
+                teks = None if (a.tanpa_teks or tiktok) else Teks(x["kal"], bicara[s], a.akun, waktu[s])
                 n = max(2, round(dur[s] * FPS))
                 fr = None
                 for i in range(n):
@@ -482,8 +573,25 @@ def main():
         if kode != 0:
             gagal(f"ffmpeg gagal ({kode}): " + err[-400:])
 
+        # 4. Gaya TikTok: caption per kata di atas video latar, dirender Remotion
+        if tiktok:
+            kata, ofs = [], 0.0
+            for s, x in enumerate(adegan):
+                w = waktu[s]
+                if not w:  # tanpa waktu kata (edge-tts / tanpa suara): bagi rata menurut panjang huruf
+                    k = x["kal"].split(); bobot = [len(z) + 2 for z in k]; t = 0.0; w = []
+                    for z, b in zip(k, bobot):
+                        d = bicara[s] * b / sum(bobot); w.append({"teks": z, "mulai": t, "akhir": t + d}); t += d
+                kata += [{"teks": z["teks"], "mulai": round(z["mulai"] + ofs, 3), "akhir": round(z["akhir"] + ofs, 3)} for z in w]
+                ofs += dur[s]
+            render_remotion(out_latar, a.out, {"durasi": round(total, 3), "kata": kata, "judul": a.judul or "",
+                                                "akun": a.akun or "", "warna": a.warna})
+
     mb = os.path.getsize(a.out) / 1e6
     print(f"REEL: {a.out}\n{len(adegan)} adegan ({', '.join(sumber)}), {total:.1f} detik, {mb:.1f} MB, {W}x{H}")
+    if mesin_dipakai:
+        print("Narasi: " + " + ".join(sorted(mesin_dipakai)) + (f" (suara {a.suara})" if "ElevenLabs" in mesin_dipakai else ""))
+    print("Gaya teks: " + ("TikTok (Remotion)" if a.gaya == "tiktok" and not a.tanpa_teks else "klasik" if not a.tanpa_teks else "tanpa teks"))
     if "klip stok" in sumber:
         print("Klip video: Pixabay (lisensi konten Pixabay, bebas dipakai).")
     if "klip AI" in sumber:

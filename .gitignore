@@ -21,3 +21,8 @@ caption*.txt
 klip-cache/
 .wrangler/
 node_modules/
+
+# efek suara buatan sendiri untuk Remotion (kecil, disertakan)
+!remotion/public/sfx/*.wav
+remotion/public/job-*/
+remotion/public/logo/*
