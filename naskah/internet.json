@@ -1,0 +1,12 @@
+{
+  "judul": "Sejarah kilat",
+  "tema": "ungu",
+  "shots": [
+    {"tipe": "judul", "narasi": "Internet yang kamu pakai tiap hari ini, awalnya cuma empat komputer.", "judul": "Internet lahir dari 4 komputer", "emoji": "🌐", "gaya_teks": "pecah"},
+    {"tipe": "garis_waktu", "narasi": "Tahun enam sembilan ada ARPANET, delapan tiga pakai TCP IP, sembilan satu lahir World Wide Web, dan dua ribu tujuh internet masuk ke saku lewat ponsel pintar.", "judul": "Perjalanannya",
+     "peristiwa": [{"tahun": "1969", "teks": "ARPANET: 4 komputer tersambung", "emoji": "🖥️"}, {"tahun": "1983", "teks": "Semua pakai TCP/IP", "emoji": "🔌"}, {"tahun": "1991", "teks": "World Wide Web dibuka", "emoji": "🕸️"}, {"tahun": "2007", "teks": "Internet masuk saku", "emoji": "📱"}]},
+    {"tipe": "fokus", "narasi": "Sekarang, miliaran perangkat saling bicara setiap detik.", "emoji": "🛰️", "teks": "Miliaran perangkat", "gaya_teks": "acak"},
+    {"tipe": "fokus", "narasi": "Dan semuanya berawal dari pesan pertama yang bahkan gagal terkirim utuh.", "emoji": "💬", "teks": "Pesan pertama: LO", "gaya_teks": "ketik", "stempel": "error dong"},
+    {"tipe": "penutup", "narasi": "Jadi kalau koneksimu lemot, ingat: dulu malah lebih parah.", "teks": "Dulu malah lebih lemot", "cta": "Follow buat sejarah kilat!", "emoji": "⚡", "gaya_teks": "gelombang", "efek": "konfeti"}
+  ]
+}

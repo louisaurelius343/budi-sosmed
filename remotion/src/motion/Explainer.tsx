@@ -7,6 +7,7 @@ import { AbsoluteFill, Audio, Easing, Sequence, interpolate, random, spring, sta
 import { fontFamily } from '../font';
 import { POSE, Stickman, campur } from '../stickman/Rig';
 import { Cerita } from './Kartun';
+import { GAYA_TEKS, GarisWaktu, TeksGsap } from './Gsap';
 
 const EMOJI = '"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif';
 
@@ -88,9 +89,28 @@ const Kartu: React.FC<{ c: Ctx; mulai: number; x: number; y: number; w: number; 
     );
   };
 
+/** Teks utama shot: pakai efek GSAP kalau shot punya gaya_teks, kalau tidak pakai TeksPop biasa. */
+const TeksUtama: React.FC<{ c: Ctx; teks: string; mulai: number; y: number; ukuran: number; warna?: string; maks?: number }> = (p) => {
+  const g = String(p.c.s.gaya_teks || '');
+  if ((GAYA_TEKS as readonly string[]).includes(g)) {
+    return (
+      <Sequence from={Math.round((p.c.s.mulai + p.mulai) * p.c.fps)} layout="none">
+        <TeksGsap teks={p.teks} gaya={g} y={p.y} ukuran={p.ukuran} warna={p.warna} aksen={p.c.T.aksen} maks={p.maks} />
+      </Sequence>
+    );
+  }
+  return <TeksPop c={p.c} teks={p.teks} mulai={p.mulai} y={p.y} ukuran={p.ukuran} warna={p.warna} maks={p.maks} />;
+};
+
 // ================= shot =================
 const SHOT: Record<string, (c: Ctx) => React.ReactNode> = {
   cerita: (c) => <Cerita s={c.s} lt={c.lt} d={c.d} fps={c.fps} />,
+  garis_waktu: (c) => (<>
+    {c.s.judul && <TeksPop c={c} teks={String(c.s.judul).toUpperCase()} mulai={0} y={250} ukuran={86} maks={17} />}
+    <Sequence from={Math.round(c.s.mulai * c.fps)} layout="none">
+      <GarisWaktu peristiwa={c.s.peristiwa || []} d={c.d} aksen={c.T.aksen} aksen2={c.T.aksen2} />
+    </Sequence>
+  </>),
   judul: (c) => {
     const { lt, d, T, s } = c;
     const e = pegas(lt, 0.05, c.fps, 200, 9);
@@ -99,7 +119,7 @@ const SHOT: Record<string, (c: Ctx) => React.ReactNode> = {
       <div style={{ position: 'absolute', top: 360, width: '100%', textAlign: 'center', transform: `scale(${e}) translateY(${Math.sin(lt * 3) * 12}px) rotate(${Math.sin(lt * 2) * 6}deg)` }}>
         <Emoji e={s.emoji || '💡'} ukuran={300} />
       </div>
-      <TeksPop c={c} teks={String(s.judul || '').toUpperCase()} mulai={0.15} y={820} ukuran={String(s.judul || '').length > 18 ? 100 : 124} warna={PUTIH} maks={13} />
+      <TeksUtama c={c} teks={String(s.judul || '').toUpperCase()} mulai={0.15} y={820} ukuran={String(s.judul || '').length > 18 ? 100 : 124} warna={PUTIH} maks={13} />
       {s.sub && <TeksPop c={c} teks={s.sub} mulai={d * 0.45} y={1180} ukuran={58} warna={T.aksen} maks={24} jeda={0.015} tebal={800} />}
     </>);
   },
@@ -313,7 +333,7 @@ const SHOT: Record<string, (c: Ctx) => React.ReactNode> = {
       <div style={{ position: 'absolute', top: 760 - 190, width: '100%', textAlign: 'center', transform: `scale(${e}) rotate(${Math.sin(lt * 2.5) * 5}deg)` }}>
         <Emoji e={s.emoji || '⭐'} ukuran={340} />
       </div>
-      <TeksPop c={c} teks={String(s.teks || '').toUpperCase()} mulai={d * 0.25} y={1150} ukuran={String(s.teks || '').length > 20 ? 84 : 104} warna={PUTIH} maks={15} />
+      <TeksUtama c={c} teks={String(s.teks || '').toUpperCase()} mulai={d * 0.25} y={1150} ukuran={String(s.teks || '').length > 20 ? 84 : 104} warna={PUTIH} maks={15} />
     </>);
   },
 
@@ -326,7 +346,7 @@ const SHOT: Record<string, (c: Ctx) => React.ReactNode> = {
         return <div key={i} style={{ position: 'absolute', left: 540 + Math.cos(a) * r - 40, top: 820 + Math.sin(a) * r - 40, opacity: pegas(lt, i * 0.04, c.fps) * 0.9 }}>
           <Emoji e={(s.emoji || '✨')} ukuran={70} /></div>;
       })}
-      <TeksPop c={c} teks={s.teks || ''} mulai={0.1} y={650} ukuran={String(s.teks || '').length > 40 ? 76 : 92} warna={PUTIH} maks={16} />
+      <TeksUtama c={c} teks={s.teks || ''} mulai={0.1} y={650} ukuran={String(s.teks || '').length > 40 ? 76 : 92} warna={PUTIH} maks={16} />
       {s.cta && <Chip c={c} teks={s.cta} warna={T.aksen} mulai={d * 0.55} x={540} y={1330} ukuran={46} />}
     </>);
   },

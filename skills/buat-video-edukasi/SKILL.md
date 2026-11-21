@@ -35,6 +35,10 @@ Tiap shot WAJIB punya "tipe" dan "narasi" (kalimat yang dibacakan). Semua teks d
   fokus   : emoji, teks (maks 5 kata)   (satu poin penting, besar di tengah)
   penutup : teks (maks 10 kata), cta? ("Follow buat fakta lain!"), emoji?
 Tambahan opsional di shot mana pun: "stempel": "maks 3 kata" (teks komik), "efek": "kilat" | "goyang" | "konfeti".
+  garis_waktu : judul?, peristiwa: [{tahun, teks maks 6 kata, emoji}] 2-5   (sejarah, urutan kejadian; jalur tergambar + kartu muncul bergantian)
+Gaya teks animasi (GSAP) untuk shot judul, fokus, dan penutup: "gaya_teks": "pecah" (huruf berhamburan lalu menyatu, cocok untuk hook) |
+"ketik" (diketik + kursor) | "acak" (huruf diacak seperti dekoder, cocok untuk angka/kata misterius) | "gelombang" (huruf naik-turun, santai/lucu) | "zoom" (masuk dari besar & buram).
+Pakai 1-3 gaya_teks per video, jangan di semua shot. Contoh: D:\labs\sosmed\naskah\internet.json
 
 ### Shot "cerita": adegan kartun (tokoh Jojo) untuk bagian lucu/absurd/hiperbola
 Pakai saat Louis menceritakan adegan ("orang jalan, lalu ..., lalu dia teriak"). Pecah ceritanya jadi beberapa shot cerita berurutan,
@@ -69,7 +73,9 @@ Contoh lengkap: D:\labs\sosmed\naskah\petir.json
 2. Tulis storyboard ke F\storyboard.json (alat write), sesuai format di atas.
 3. Periksa (cepat, tidak membuat apa pun):
    & python D:\labs\sosmed\explainer.py --storyboard "F\storyboard.json" --periksa
-   Ada "!" peringatan -> perbaiki storyboard dan periksa lagi. "Error" -> perbaiki JSON-nya.
+   Output menyebut "perkiraan N detik". Target bawaan maks 50 detik; kalau Louis minta durasi lain, tambahkan --maks-detik <N>.
+   Ada "!" peringatan (termasuk "melebihi target ... pangkas narasi sekitar X kata") -> perbaiki storyboard dan periksa lagi
+   sampai tanpa peringatan. Jangan render storyboard yang masih kepanjangan. "Error" -> perbaiki JSON-nya.
 4. Render. TUNGGU sampai selesai (timeout alat shell 900 detik, jangan di background; video 40 detik butuh ~2-3 menit):
    & python D:\labs\sosmed\explainer.py --storyboard "F\storyboard.json" --out "F\video.mp4" --akun "@namaakun"
    Opsi suara: --suara pria-muda (bawaan, energik) | pria | wanita ; --mesin-suara edge (gratis, aksen Indonesia asli) bila Louis minta.

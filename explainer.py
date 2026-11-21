@@ -27,7 +27,13 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import reel  # noqa: E402
 
 JEDA = 0.25
-TIPE = {"cerita", "judul", "mitos", "angka", "daftar", "banding", "kurva", "alur", "dialog", "fokus", "penutup"}
+KATA_PER_DETIK = 2.2   # dikalibrasi dari render nyata (edge-tts & ElevenLabs: 2,0-2,4 kata/detik)
+
+
+def perkiraan_detik(shots):
+    kata = sum(len(s["narasi"].split()) for s in shots)
+    return kata / KATA_PER_DETIK + JEDA * len(shots) + 0.6
+TIPE = {"cerita", "garis_waktu", "judul", "mitos", "angka", "daftar", "banding", "kurva", "alur", "dialog", "fokus", "penutup"}
 TEMA = {"biru", "hijau", "ungu", "oranye", "merah"}
 
 
@@ -83,6 +89,12 @@ def rapikan(sb):
             x.update(judul=teks(s.get("judul"), 24), a=teks(s.get("a"), 80), b=teks(s.get("b"), 80), reaksi=r if r in ("kaget", "senang", "biasa") else "kaget")
         elif t == "fokus":
             x.update(emoji=e(), teks=teks(s.get("teks"), 40))
+        elif t == "garis_waktu":
+            per = [{"tahun": teks(z.get("tahun"), 10), "teks": teks(z.get("teks"), 50), "emoji": teks(z.get("emoji"), 8)}
+                   for z in (s.get("peristiwa") or [])[:5] if isinstance(z, dict) and z.get("teks")]
+            if len(per) < 2:
+                warn.append(f"shot {i}: garis_waktu butuh 2-5 peristiwa")
+            x.update(judul=teks(s.get("judul"), 30), peristiwa=per)
         elif t == "cerita":
             AKSI = {"jalan", "lari", "berhenti", "pose", "ekspresi", "objek", "gigit", "hilang_objek", "khayal", "khayal_selesai",
                     "teriak", "bunyi", "bicara", "zoom", "lompat"}
@@ -101,6 +113,8 @@ def rapikan(sb):
                      tokoh={k: teks(tk.get(k), 9) for k in ("baju", "celana", "rambut") if tk.get(k)}, aksi=aksi, sambung=bool(s.get("sambung")))
         elif t == "penutup":
             x.update(teks=teks(s.get("teks"), 70), cta=teks(s.get("cta"), 32), emoji=e())
+        if s.get("gaya_teks") in ("pecah", "ketik", "acak", "gelombang", "zoom") and t in ("judul", "fokus", "penutup"):
+            x["gaya_teks"] = s["gaya_teks"]
         if s.get("stempel"):
             x["stempel"] = teks(s.get("stempel"), 22)
         if s.get("efek") in ("kilat", "goyang", "konfeti"):
@@ -123,6 +137,7 @@ def main():
     ap.add_argument("--mesin-suara", choices=["auto", "elevenlabs", "edge"], default="auto")
     ap.add_argument("--akun", default="")
     ap.add_argument("--periksa", action="store_true", help="hanya validasi storyboard")
+    ap.add_argument("--maks-detik", type=float, default=50, help="batas durasi yang diinginkan (peringatan kalau perkiraan melebihi)")
     a = ap.parse_args()
     try:
         sb = json.load(open(a.storyboard, encoding="utf-8-sig"))
@@ -132,9 +147,15 @@ def main():
     for w in warn:
         print("  ! " + w)
     kata = sum(len(s["narasi"].split()) for s in sb["shots"])
-    print(f"  {len(sb['shots'])} shot, {kata} kata narasi (~{kata / 2.6:.0f} detik), tema {sb['tema']}")
+    perkiraan = perkiraan_detik(sb["shots"])
+    print(f"  {len(sb['shots'])} shot, {kata} kata narasi, perkiraan {perkiraan:.0f} detik, tema {sb['tema']}")
+    if perkiraan > a.maks_detik:
+        kelebihan = int((perkiraan - a.maks_detik) * KATA_PER_DETIK) + 1
+        warn.append(f"perkiraan durasi {perkiraan:.0f} detik melebihi target {a.maks_detik:.0f} detik: "
+                    f"pangkas narasi sekitar {kelebihan} kata (kalimat lebih pendek atau kurangi shot)")
+        print("  ! " + warn[-1])
     if a.periksa:
-        print("STORYBOARD OK" if not warn else "STORYBOARD OK (dengan peringatan di atas)")
+        print("STORYBOARD OK" if not warn else "STORYBOARD OK (dengan peringatan di atas: perbaiki dulu sebelum render)")
         return
     if not a.out:
         reel.gagal("--out wajib diisi (kecuali --periksa).")
