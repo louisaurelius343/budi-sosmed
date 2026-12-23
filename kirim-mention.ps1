@@ -3,7 +3,7 @@ $cfg = @{}
 foreach ($line in Get-Content $envf) {
   if ($line -match "^\s*#") { continue }
   $i = $line.IndexOf("="); if ($i -lt 1) { continue }
-  $cfg[$line.Substring(0,$i).Trim()] = $line.Substring($i+1).Trim().Trim(''"'').Trim("'"'"'")
+  $cfg[$line.Substring(0,$i).Trim()] = $line.Substring($i+1).Trim().Trim().Trim('"').Trim("'")
 }
 
 # tunggu gateway Budi siap (maks ~60 dtk); kalau Budi mati, keluar diam-diam
